@@ -1,0 +1,140 @@
+I want to create a full advanced Discord moderation bot using Discord.js (latest version).
+
+IMPORTANT:
+The bot language must be Arabic. All messages, replies, embeds, and command responses must be written in Arabic. The bot should communicate with users only in Arabic.
+
+The bot must use slash commands and include around 100 commands for moderation, management, security, logging, tickets, giveaways, and utilities.
+
+Only admins or moderators with permissions should be able to use moderation commands.
+
+Please include these commands:
+
+Moderation Commands:
+
+1. /ban
+2. /unban
+3. /kick
+4. /softban
+5. /timeout
+6. /untimeout
+7. /mute
+8. /unmute
+9. /warn
+10. /warnings
+11. /clearwarns
+12. /removewarn
+13. /tempban
+14. /tempmute
+15. /slowmode
+16. /lock
+17. /unlock
+18. /lockdown
+19. /unlockdown
+20. /nick
+21. /resetnick
+22. /move
+23. /disconnect
+24. /voicekick
+25. /voiceban
+
+Message Management:
+26. /clear
+27. /purge
+28. /deletemessage
+29. /editmessage
+30. /say
+31. /embed
+32. /announce
+33. /poll
+34. /reactionrole
+35. /removereactionrole
+
+Role Management:
+36. /addrole
+37. /removerole
+38. /createrole
+39. /deleterole
+40. /roleinfo
+41. /listroles
+42. /giveroleall
+43. /removeroleall
+44. /autorole
+45. /setautorole
+
+User Info:
+46. /userinfo
+47. /avatar
+48. /banner
+49. /membercount
+50. /serverinfo
+51. /whois
+52. /joinedat
+53. /roles
+54. /permissions
+55. /badges
+
+Security / Protection:
+56. /antispam on
+57. /antispam off
+58. /antilink on
+59. /antilink off
+60. /antiinvite on
+61. /antiinvite off
+62. /antiraid on
+63. /antiraid off
+64. /capsfilter on
+65. /capsfilter off
+
+Logging System:
+66. /setlog
+67. /modlog
+68. /messagelog
+69. /memberlog
+70. /voicelog
+71. /serverlog
+72. /editlog
+73. /deletelog
+74. /joinlog
+75. /leavelog
+
+Ticket System:
+76. /ticket
+77. /closeticket
+78. /adduser
+79. /removeuser
+80. /renameticket
+81. /ticketpanel
+82. /ticketsetup
+83. /transcript
+84. /claimticket
+85. /unclaimticket
+
+Giveaway System:
+86. /giveaway
+87. /endgiveaway
+88. /reroll
+89. /pausegiveaway
+90. /resumegiveaway
+
+Bot / Owner Commands:
+91. /botinfo
+92. /ping
+93. /uptime
+94. /stats
+95. /reload
+96. /restart
+97. /setstatus
+98. /setactivity
+99. /help
+100. /invite
+
+Other requirements:
+
+* All bot replies must be Arabic.
+* Use Arabic embed messages.
+* Include a moderation log channel.
+* Include a configuration file.
+* Include error handling.
+* Include permission checks for admin/mod roles.
+* Organize the code into folders (commands, events, config).
+* Make the bot clean and professional.
