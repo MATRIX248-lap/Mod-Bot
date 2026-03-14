@@ -71,7 +71,3 @@ await loadEvents();
 
 if (!config.token) {
   console.error('❌ خطأ: DISCORD_TOKEN غير موجود في متغيرات البيئة.');
-  process.exit(1);
-}
-
-await client.login(config.token);
