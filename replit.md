@@ -21,76 +21,66 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 ```text
 artifacts-monorepo/
 ├── artifacts/              # Deployable applications
-│   └── api-server/         # Express API server
+│   ├── api-server/         # Express API server
+│   └── discord-bot/        # Arabic Discord moderation bot (100 commands)
 ├── lib/                    # Shared libraries
 │   ├── api-spec/           # OpenAPI spec + Orval codegen config
 │   ├── api-client-react/   # Generated React Query hooks
 │   ├── api-zod/            # Generated Zod schemas from OpenAPI
 │   └── db/                 # Drizzle ORM schema + DB connection
 ├── scripts/                # Utility scripts (single workspace package)
-│   └── src/                # Individual .ts scripts, run via `pnpm --filter @workspace/scripts run <script>`
-├── pnpm-workspace.yaml     # pnpm workspace (artifacts/*, lib/*, lib/integrations/*, scripts)
-├── tsconfig.base.json      # Shared TS options (composite, bundler resolution, es2022)
+├── pnpm-workspace.yaml     # pnpm workspace
+├── tsconfig.base.json      # Shared TS options
 ├── tsconfig.json           # Root TS project references
 └── package.json            # Root package with hoisted devDeps
 ```
 
-## TypeScript & Composite Projects
+## Discord Bot (artifacts/discord-bot)
 
-Every package extends `tsconfig.base.json` which sets `composite: true`. The root `tsconfig.json` lists all packages as project references. This means:
+A full advanced Discord moderation bot with **100 slash commands** written entirely in Arabic.
 
-- **Always typecheck from the root** — run `pnpm run typecheck` (which runs `tsc --build --emitDeclarationOnly`). This builds the full dependency graph so that cross-package imports resolve correctly. Running `tsc` inside a single package will fail if its dependencies haven't been built yet.
-- **`emitDeclarationOnly`** — we only emit `.d.ts` files during typecheck; actual JS bundling is handled by esbuild/tsx/vite...etc, not `tsc`.
-- **Project references** — when package A depends on package B, A's `tsconfig.json` must list B in its `references` array. `tsc --build` uses this to determine build order and skip up-to-date packages.
+### Commands Categories
+- 🔨 **Moderation** (25 commands): ban, unban, kick, softban, timeout, untimeout, mute, unmute, warn, warnings, clearwarns, removewarn, tempban, tempmute, slowmode, lock, unlock, lockdown, unlockdown, nick, resetnick, move, disconnect, voicekick, voiceban
+- 💬 **Messages** (10 commands): clear, purge, deletemessage, editmessage, say, embed, announce, poll, reactionrole, removereactionrole
+- 🏷️ **Roles** (10 commands): addrole, removerole, createrole, deleterole, roleinfo, listroles, giveroleall, removeroleall, autorole, setautorole
+- 👤 **User Info** (10 commands): userinfo, avatar, banner, membercount, serverinfo, whois, joinedat, roles, permissions, badges
+- 🛡️ **Security** (5 commands): antispam, antilink, antiinvite, antiraid, capsfilter
+- 📋 **Logging** (10 commands): setlog, modlog, messagelog, memberlog, voicelog, serverlog, editlog, deletelog, joinlog, leavelog
+- 🎫 **Tickets** (10 commands): ticket, closeticket, adduser, removeuser, renameticket, ticketpanel, ticketsetup, transcript, claimticket, unclaimticket
+- 🎉 **Giveaways** (5 commands): giveaway, endgiveaway, reroll, pausegiveaway, resumegiveaway
+- 🤖 **Bot** (10 commands): botinfo, ping, uptime, stats, reload, restart, setstatus, setactivity, help, invite
 
-## Root Scripts
+### Required Secrets
+- `DISCORD_TOKEN` - Bot token from Discord Developer Portal
 
-- `pnpm run build` — runs `typecheck` first, then recursively runs `build` in all packages that define it
-- `pnpm run typecheck` — runs `tsc --build --emitDeclarationOnly` using project references
+### Optional Environment Variables
+- `CLIENT_ID` - Bot's application ID (required for slash command deployment)
+- `GUILD_ID` - Server ID for instant slash command registration (optional, for testing)
 
-## Packages
+### Slash Command Registration
+After starting the bot, register slash commands:
+```bash
+CLIENT_ID=<your_bot_id> node artifacts/discord-bot/src/deploy-commands.js
+```
 
-### `artifacts/api-server` (`@workspace/api-server`)
+### Run
+- `pnpm --filter @workspace/discord-bot run start` - Start the bot
+- `pnpm --filter @workspace/discord-bot run deploy` - Register slash commands
 
-Express 5 API server. Routes live in `src/routes/` and use `@workspace/api-zod` for request and response validation and `@workspace/db` for persistence.
-
-- Entry: `src/index.ts` — reads `PORT`, starts Express
-- App setup: `src/app.ts` — mounts CORS, JSON/urlencoded parsing, routes at `/api`
-- Routes: `src/routes/index.ts` mounts sub-routers; `src/routes/health.ts` exposes `GET /health` (full path: `/api/health`)
-- Depends on: `@workspace/db`, `@workspace/api-zod`
-- `pnpm --filter @workspace/api-server run dev` — run the dev server
-- `pnpm --filter @workspace/api-server run build` — production esbuild bundle (`dist/index.cjs`)
-- Build bundles an allowlist of deps (express, cors, pg, drizzle-orm, zod, etc.) and externalizes the rest
-
-### `lib/db` (`@workspace/db`)
-
-Database layer using Drizzle ORM with PostgreSQL. Exports a Drizzle client instance and schema models.
-
-- `src/index.ts` — creates a `Pool` + Drizzle instance, exports schema
-- `src/schema/index.ts` — barrel re-export of all models
-- `src/schema/<modelname>.ts` — table definitions with `drizzle-zod` insert schemas (no models definitions exist right now)
-- `drizzle.config.ts` — Drizzle Kit config (requires `DATABASE_URL`, automatically provided by Replit)
-- Exports: `.` (pool, db, schema), `./schema` (schema only)
-
-Production migrations are handled by Replit when publishing. In development, we just use `pnpm --filter @workspace/db run push`, and we fallback to `pnpm --filter @workspace/db run push-force`.
-
-### `lib/api-spec` (`@workspace/api-spec`)
-
-Owns the OpenAPI 3.1 spec (`openapi.yaml`) and the Orval config (`orval.config.ts`). Running codegen produces output into two sibling packages:
-
-1. `lib/api-client-react/src/generated/` — React Query hooks + fetch client
-2. `lib/api-zod/src/generated/` — Zod schemas
-
-Run codegen: `pnpm --filter @workspace/api-spec run codegen`
-
-### `lib/api-zod` (`@workspace/api-zod`)
-
-Generated Zod schemas from the OpenAPI spec (e.g. `HealthCheckResponse`). Used by `api-server` for response validation.
-
-### `lib/api-client-react` (`@workspace/api-client-react`)
-
-Generated React Query hooks and fetch client from the OpenAPI spec (e.g. `useHealthCheck`, `healthCheck`).
-
-### `scripts` (`@workspace/scripts`)
-
-Utility scripts package. Each script is a `.ts` file in `src/` with a corresponding npm script in `package.json`. Run scripts via `pnpm --filter @workspace/scripts run <script>`. Scripts can import any workspace package (e.g., `@workspace/db`) by adding it as a dependency in `scripts/package.json`.
+### Folder Structure
+```
+artifacts/discord-bot/src/
+├── commands/
+│   ├── moderation/   # 25 moderation commands
+│   ├── messages/     # 10 message management commands
+│   ├── roles/        # 10 role management commands
+│   ├── userinfo/     # 10 user info commands
+│   ├── security/     # 5 protection/filter commands
+│   ├── logging/      # 10 log channel setup commands
+│   ├── tickets/      # 10 ticket system commands
+│   ├── giveaways/    # 5 giveaway commands
+│   └── bot/          # 10 bot utility commands
+├── events/           # Discord event handlers
+├── config/           # Bot configuration
+└── utils/            # Shared utilities (embeds, permissions, store, logger)
+```
